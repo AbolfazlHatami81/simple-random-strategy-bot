@@ -23,8 +23,11 @@ def check_candles_and_open():
     candles = Candle.objects.filter(
         symbol__symbol="DOGEUSDT",
         interval=Interval.HOUR_1.value[1],
-        open_time__gt=position_manager.timestamp_cursor
     ).order_by("-open_time")
+
+    last_candle = candles.first()
+    if last_candle.open_time + last_candle.interval <= position_manager.timestamp_cursor:
+        return
 
     red_count = 0
     red_interrupt = False
@@ -60,7 +63,7 @@ def check_candles_and_open():
         sl_price = price * Decimal(1 + sl_percentage / 100)
         tp_price = price * Decimal(1 - tp_percentage / 100)
 
-        time.sleep(1)
+        time.sleep(5)
 
         print("p" + f'{price}')
         print("sl_price" + f'{Decimal(sl_price)}')
@@ -73,7 +76,7 @@ def check_candles_and_open():
             quantity=quantity
         )
 
-        time.sleep(1)
+        time.sleep(2)
 
         remote_id = position_manager.place_sltp(
             coin=Coin.doge_futures.value,
@@ -103,7 +106,7 @@ def check_candles_and_open():
         sl_price = price * Decimal(1 - sl_percentage / 100)
         tp_price = price * Decimal(1 + tp_percentage / 100)
 
-        time.sleep(1)
+        time.sleep(5)
 
         position_manager.place_sltp(
             coin=Coin.doge_futures.value,
@@ -113,7 +116,7 @@ def check_candles_and_open():
             quantity=quantity
         )
 
-        time.sleep(1)
+        time.sleep(2)
 
         remote_id = position_manager.place_sltp(
             coin=Coin.doge_futures.value,
@@ -155,5 +158,5 @@ def check_position():
 @shared_task
 def my_task():
     check_position()
-    time.sleep(1)
+    time.sleep(2)
     check_candles_and_open()
